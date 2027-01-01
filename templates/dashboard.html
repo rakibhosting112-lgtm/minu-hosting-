@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MinuBotHoster Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css?v=2026-12-15-138">
+    <!-- Chart.js and Ace Editor CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.7/ace.js"></script>
+</head>
+<body id="dashboard-page" data-role="{{ role }}" data-theme="{{ theme }}">
+    <script>try{var t=localStorage.getItem("mh-theme");if(t)document.body.dataset.theme=t;}catch(e){}</script>
+    <div class="container">
+        <!-- Top Navbar -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2.6 20.4 7v10L12 21.4 3.6 17V7L12 2.6Z"></path>
+                        <path d="M3.8 7.1 12 11.5l8.2-4.4"></path>
+                        <path d="M12 11.5v9.7"></path>
+                    </svg>
+                </span>
+                MinuBot<span>Hoster</span>
+            </div>
+            <div class="user-menu">
+                <div class="theme-switch" id="theme-switch" role="group" aria-label="Color theme">
+                    <button type="button" class="theme-dot" data-theme-set="ocean" title="Ocean" aria-label="Ocean theme"></button>
+                    <button type="button" class="theme-dot" data-theme-set="indigo" title="Indigo" aria-label="Indigo theme"></button>
+                    <button type="button" class="theme-dot" data-theme-set="emerald" title="Emerald" aria-label="Emerald theme"></button>
+                    <button type="button" class="theme-dot" data-theme-set="graphite" title="Graphite" aria-label="Graphite theme"></button>
+                    <button type="button" class="theme-dot" data-theme-set="sunset" title="Sunset" aria-label="Sunset theme"></button>
+                    <button type="button" class="theme-dot" data-theme-set="light" title="Light" aria-label="Light theme"></button>
+                    <button type="button" class="theme-dot" data-theme-set="dark" title="Dark" aria-label="Dark theme"></button>
+                </div>
+                <span id="header-plan-badge" class="plan-badge" style="display:none;">NO PACKAGE</span>
+                <span id="header-user-badge" class="badge-role">Operator: loading...</span>
+                <a href="/logout" class="btn btn-secondary btn-logout">Sign out</a>
+            </div>
+        </header>
+
+        <!-- Main Dashboard View -->
+        <div id="dashboard-view">
+            <!-- Stats Grid -->
+            <section class="stats-grid">
+                <div class="stat-card scroll-reveal sc-total">
+                    <div class="stat-info">
+                        <h3>Total Bots</h3>
+                        <p id="metric-total-bots">0</p>
+                    </div>
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card scroll-reveal sc-running">
+                    <div class="stat-info">
+                        <h3>Running Bots</h3>
+                        <p id="metric-running-bots">0</p>
+                    </div>
+                    <div class="stat-icon success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card scroll-reveal sc-cpu">
+                    <div class="stat-info">
+                        <h3 id="metric-cpu-label">Host CPU</h3>
+                        <p id="metric-cpu">0.0%</p>
+                        <span class="stat-sub" id="metric-cpu-sub">&mdash;</span>
+                    </div>
+                    <div class="stat-icon accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card scroll-reveal sc-mem">
+                    <div class="stat-info">
+                        <h3 id="metric-ram-label">Host Memory</h3>
+                        <p id="metric-ram">0.0%</p>
+                        <span class="stat-sub" id="metric-ram-sub">&mdash;</span>
+                    </div>
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card scroll-reveal sc-disk" id="card-host-disk">
+                    <div class="stat-info">
+                        <h3 id="metric-disk-label">Host Disk</h3>
+                        <p id="metric-disk">0.0%</p>
+                        <span class="stat-sub" id="metric-disk-sub">&mdash;</span>
+                    </div>
+                    <div class="stat-icon accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                    </div>
+                </div>
+            </section>
+
+            <div id="plan-banner" class="plan-banner" style="display: none;">
+                <div class="plan-banner-text">
+                    <strong id="plan-banner-title">No hosting package active.</strong>
+                    <span id="plan-banner-message">Purchase a package to create and run bot workspaces.</span>
+                </div>
+                <button type="button" class="btn btn-accent" onclick="switchMainTab(null, 'packages-tab')">View Packages</button>
+            </div>
+
+            <!-- Navigation tabs for admin / developers -->
+            <div class="tab-container" id="main-nav-tabs" style="display: none; margin-bottom: 2rem;">
+                <div class="tab tab-blue active" onclick="switchMainTab(this, 'bots-list-tab')">APPLICATIONS</div>
+                <div class="tab tab-violet" onclick="switchMainTab(this, 'packages-tab')" id="nav-packages-tab">PACKAGES<span id="nav-packages-dot" class="tab-dot" style="display: none;"></span></div>
+                <div class="tab tab-teal" onclick="switchMainTab(this, 'backups-tab')" id="nav-backups-tab">BACKUPS</div>
+                <div class="tab tab-amber" onclick="switchMainTab(this, 'activity-tab')" id="nav-activity-tab">ACTIVITY</div>
+                <div class="tab tab-pink" onclick="switchMainTab(this, 'account-tab')" id="nav-account-tab">ACCOUNT</div>
+                <div class="tab tab-emerald" onclick="switchMainTab(this, 'payments-tab')" id="nav-payments-tab" style="display: none;">PAYMENTS<span id="nav-payments-dot" class="tab-dot" style="display: none;"></span></div>
+                <div class="tab tab-cyan" onclick="switchMainTab(this, 'user-panel-tab')" id="nav-user-panel-tab" style="display: none;">USER PANEL</div>
+                <div class="tab tab-rose" onclick="switchMainTab(this, 'admin-panel-tab')" id="nav-admin-tab" style="display: none;">ADMIN PANEL</div>
+            </div>
+
+            <!-- TAB CONTAINER 1: Bots List -->
+            <div id="tab-content-bots-list-tab" class="main-tab-content active">
+                <div class="section-header">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <h2>Hosted Applications</h2>
+                        <span id="bot-limit-badge" class="badge-owner">Bots: 0 / 3</span>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-bot">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Host New Bot
+                    </button>
+                </div>
+
+                <p id="applications-subtitle" class="section-subtitle" style="display: none;"></p>
+
+                <div class="bots-grid" id="bots-grid">
+                    <!-- Loaded dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- TAB CONTAINER: Hosting Packages -->
+            <div id="tab-content-packages-tab" class="main-tab-content" style="display: none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Hosting Packages</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Activate a package to host bots. Renew any time to extend your expiry date.</p>
+                    </div>
+                    <span id="packages-currency-label" class="badge-owner">Currency: BDT</span>
+                </div>
+
+                <div id="pending-request-banner" class="pending-banner" style="display: none;"></div>
+
+                <div id="current-plan-card" class="current-plan-card"></div>
+
+                <div class="packages-grid" id="packages-grid"></div>
+
+                <div style="margin-top: 2.5rem;">
+                    <h3 class="panel-title">Payment History</h3>
+                    <div class="table-container" style="overflow-x: auto;">
+                        <table class="hacker-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Package</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Valid Until</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my-transactions-body">
+                                <tr><td colspan="7" style="color: var(--text-muted);">Loading payments...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB CONTAINER: Backups -->
+            <div id="tab-content-backups-tab" class="main-tab-content" style="display: none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Backups</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">One click snapshots every file in your bot workspaces. Download, restore or delete them here, or upload a backup file to put every workspace back.</p>
+                    </div>
+                    <div style="display: flex; gap: 0.6rem; flex-wrap: nowrap; flex-shrink: 0; align-items: center;">
+                        <input type="file" id="backup-upload-input" accept=".zip,application/zip" style="display: none;">
+                        <button type="button" class="btn btn-secondary" id="btn-upload-backup">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 8 12 3 17 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            Upload &amp; Restore
+                        </button>
+                        <button type="button" class="btn btn-primary" id="btn-create-backup">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            Create Backup
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container" style="overflow-x: auto;">
+                    <table class="hacker-table">
+                        <thead>
+                            <tr>
+                                <th>Backup</th>
+                                <th>Workspaces</th>
+                                <th>Size</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backups-table-body">
+                            <tr><td colspan="5" style="color: var(--text-muted);">Loading backups...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB CONTAINER 2: Admin Panel -->
+            <div id="tab-content-account-tab" class="main-tab-content" style="display: none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Account</h2>
+                        <p>Your login details and password.</p>
+                    </div>
+                </div>
+
+                <div class="account-grid">
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Profile</h3>
+                        <div class="account-facts">
+                            <div><span>Username</span><strong id="account-username">&mdash;</strong></div>
+                            <div><span>Role</span><strong id="account-role">&mdash;</strong></div>
+                            <div><span>Package</span><strong id="account-plan">&mdash;</strong></div>
+                            <div>
+                                <span>Password</span>
+                                <span class="pass-reveal">
+                                    <code id="account-password" data-revealed="0">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code>
+                                    <button type="button" class="btn btn-secondary btn-mini" onclick="toggleOwnPassword(this)">Show</button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Change Password</h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.25rem;">Enter your current password first, then choose a new one.</p>
+                        <form id="form-account-password">
+                            <div class="form-group">
+                                <label for="account-current-password">Current Password</label>
+                                <input type="password" id="account-current-password" class="form-control" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="account-new-password">New Password</label>
+                                <input type="password" id="account-new-password" class="form-control" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="account-confirm-password">Confirm New Password</label>
+                                <input type="password" id="account-confirm-password" class="form-control" placeholder="Repeat the new password" autocomplete="new-password" minlength="6" required>
+                            </div>
+                            <p id="account-password-status" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
+                            <button type="submit" class="btn btn-accent">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-content-activity-tab" class="main-tab-content" style="display: none;">
+                <div class="admin-grid" style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+
+                    <div class="panel-card" style="padding: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                            <div>
+                                <h3 class="panel-title">Active Sessions</h3>
+                                <p id="session-summary" style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Loading…</p>
+                            </div>
+                            <button type="button" class="btn btn-secondary" id="btn-revoke-sessions">Sign out other devices</button>
+                        </div>
+                        <div id="session-list" class="session-list"></div>
+                    </div>
+
+                    <div class="panel-card" style="padding: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                            <div>
+                                <h3 class="panel-title" id="activity-title">Recent Activity</h3>
+                                <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Logins, bot actions and admin changes.</p>
+                            </div>
+                            <button type="button" class="btn btn-secondary" id="btn-refresh-activity">Refresh</button>
+                        </div>
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="hacker-table">
+                                <thead>
+                                    <tr><th>When</th><th>User</th><th>Action</th><th>Detail</th><th>IP</th></tr>
+                                </thead>
+                                <tbody id="activity-body">
+                                    <tr><td colspan="5" style="color: var(--text-muted);">Loading…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-overlay" id="reset-pass-modal">
+                <div class="modal-container" style="max-width: 420px;">
+                    <div class="modal-header">
+                        <h3>Password Reset</h3>
+                        <button type="button" class="modal-close" onclick="closeResetPassModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="reset-pass-user" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem;"></p>
+                        <div class="usdt-copy" style="width: 100%;">
+                            <input type="text" id="reset-pass-value" class="form-control copy-field" readonly autocomplete="off" spellcheck="false"
+                                   onclick="copyResetPass()" title="Click to copy">
+                            <button type="button" class="btn btn-secondary btn-mini" onclick="copyResetPass()">Copy</button>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.9rem;">
+                            Click the password to copy it. Share it with the user over a private channel; they can change it from the Account tab.
+                        </p>
+                        <button type="button" class="btn btn-primary" style="margin-top: 1rem;" onclick="closeResetPassModal()">Done</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-overlay" id="usdt-modal">
+                <div class="modal-container" style="max-width: 460px;">
+                    <div class="modal-header">
+                        <h3>Pay with USDT</h3>
+                        <button type="button" class="modal-close" onclick="closeUsdtModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+                            Send the exact amount below. The package activates automatically once the transfer is detected.
+                        </p>
+
+                        <div class="usdt-line">
+                            <span>Amount</span>
+                            <strong id="usdt-amount">—</strong>
+                        </div>
+                        <div class="usdt-line" id="usdt-payid-row">
+                            <span>Binance Pay ID / UID</span>
+                            <span class="usdt-copy">
+                                <code id="usdt-payid">—</code>
+                                <button type="button" class="btn btn-secondary btn-mini" onclick="copyUsdt('usdt-payid')">Copy</button>
+                            </span>
+                        </div>
+                        <div class="usdt-line" id="usdt-address-row" style="display: none;">
+                            <span>USDT TRC20</span>
+                            <span class="usdt-copy">
+                                <code id="usdt-address">—</code>
+                                <button type="button" class="btn btn-secondary btn-mini" onclick="copyUsdt('usdt-address')">Copy</button>
+                            </span>
+                        </div>
+                        <div class="usdt-line" id="usdt-bep20-row" style="display: none;">
+                            <span>USDT BEP20</span>
+                            <span class="usdt-copy">
+                                <code id="usdt-bep20-address">—</code>
+                                <button type="button" class="btn btn-secondary btn-mini" onclick="copyUsdt('usdt-bep20-address')">Copy</button>
+                            </span>
+                        </div>
+                        <div class="usdt-line">
+                            <span>Network</span>
+                            <strong id="usdt-network">—</strong>
+                        </div>
+                        <div class="usdt-line">
+                            <span>Reference</span>
+                            <span class="usdt-copy">
+                                <code id="usdt-reference">—</code>
+                                <button type="button" class="btn btn-secondary btn-mini" onclick="copyUsdt('usdt-reference')">Copy</button>
+                            </span>
+                        </div>
+
+                        <div class="usdt-txid">
+                            <label for="usdt-txid">Already paid? Paste the TxID for instant confirmation</label>
+                            <div class="usdt-copy" style="width: 100%;">
+                                <input type="text" id="usdt-txid" class="form-control" placeholder="64-character transaction hash" autocomplete="off" spellcheck="false">
+                                <button type="button" class="btn btn-secondary btn-mini" id="btn-usdt-txid" onclick="submitUsdtTxid()">Verify</button>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-mini" id="btn-usdt-manual" onclick="requestManualReview()" style="margin-top: 0.6rem;">
+                                Auto-check failed? Ask an admin to verify
+                            </button>
+                        </div>
+
+                        <p id="usdt-note" style="margin-top: 0.9rem; font-size: 0.75rem; color: var(--text-muted);"></p>
+                        <p id="usdt-status" style="margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted);">
+                            Waiting for the transfer…
+                        </p>
+                        <p style="margin-top: 0.35rem; font-size: 0.75rem; color: var(--text-muted);">
+                            Keep this window open. The order expires at <span id="usdt-expires">—</span>.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.6rem; justify-content: space-between; align-items: center; margin-top: 1.5rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary btn-mini" onclick="cancelUsdtOrder()" style="color: var(--danger);">Cancel order</button>
+                        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary" onclick="closeUsdtModal()">Close</button>
+                        <button type="button" class="btn btn-primary" id="btn-usdt-check" onclick="checkUsdtNow()">I have paid — check now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-content-payments-tab" class="main-tab-content" style="display: none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Payment Transactions</h2>
+                        <p class="section-subtitle">Every package payment, its status and the reference it was paid with.</p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary btn-mini" onclick="loadAdminTransactions()">Refresh</button>
+                        <button type="button" class="btn btn-secondary btn-mini" onclick="exportTransactionsCsv()">Export CSV</button>
+                    </div>
+                </div>
+
+                <div class="pay-stats">
+                    <div class="pay-stat">
+                        <span>Collected</span>
+                        <strong id="pay-total">—</strong>
+                    </div>
+                    <div class="pay-stat">
+                        <span>Pending approval</span>
+                        <strong id="pay-pending">—</strong>
+                    </div>
+                    <div class="pay-stat">
+                        <span>Awaiting payment</span>
+                        <strong id="pay-awaiting">—</strong>
+                    </div>
+                    <div class="pay-stat">
+                        <span>Completed today</span>
+                        <strong id="pay-today">—</strong>
+                    </div>
+                </div>
+
+                <div class="panel-card" style="padding: 2rem;">
+                    <div class="pay-filters">
+                        <input type="text" id="pay-search" class="form-control" placeholder="Search user, package, reference or TxID" oninput="applyTransactionFilters()" autocomplete="off">
+                        <select id="pay-status" class="form-control" onchange="applyTransactionFilters()">
+                            <option value="active" selected>Active orders</option>
+                            <option value="all">All statuses</option>
+                            <option value="pending">Pending approval</option>
+                            <option value="awaiting_payment">Awaiting payment</option>
+                            <option value="completed">Completed</option>
+                            <option value="expired">Expired</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="pay-toolbar">
+                        <span id="pay-count" style="font-size: 0.78rem; color: var(--text-muted);"></span>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-left: auto;">
+                            <select id="pay-clear-scope" class="form-control" style="max-width: 210px;">
+                                <option value="expired">Expired orders</option>
+                                <option value="rejected">Rejected orders</option>
+                                <option value="completed">Completed orders</option>
+                                <option value="expired,rejected">Expired + rejected</option>
+                                <option value="all">Everything except active</option>
+                            </select>
+                            <button type="button" class="btn btn-danger btn-mini" onclick="clearTransactions()">Clear</button>
+                            <button type="button" class="btn btn-danger btn-mini" onclick="deleteSelectedTransactions()">Delete selected</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container" style="overflow-x: auto;">
+                        <table class="hacker-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 34px;">
+                                        <input type="checkbox" id="pay-select-all" onchange="toggleAllTransactions(this.checked)" title="Select all">
+                                    </th>
+                                    <th>Transaction</th>
+                                    <th>User</th>
+                                    <th>Package</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>TxID</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-transactions-body">
+                                <tr><td colspan="10" style="color: var(--text-muted);">Loading transactions...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-content-user-panel-tab" class="main-tab-content" style="display: none;">
+                <div class="section-header">
+                    <div>
+                        <h2>User Panel</h2>
+                        <p>Every operator account with the credentials you can reveal on demand.</p>
+                    </div>
+                </div>
+
+                <div class="panel-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <div>
+                            <h3 class="panel-title">Password Reset Requests</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.25rem;">Operators who asked for a new password from the login page. Approving mints a temporary password they can collect with their code.</p>
+                        </div>
+                        <label class="switch-row" title="Skip the manual approval step">
+                            <span>Auto approve</span>
+                            <span class="switch">
+                                <input type="checkbox" id="reset-auto-approve">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="table-container" style="overflow-x: auto;">
+                        <table class="hacker-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Code</th>
+                                    <th>Requested</th>
+                                    <th>From IP</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reset-requests-body">
+                                <!-- Filled dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="reset-requests-empty" style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 1rem; display: none;">No pending requests.</p>
+                </div>
+
+                <div class="panel-card" style="padding: 2rem;">
+                    <div class="table-container" style="overflow-x: auto;">
+                        <table class="hacker-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Package</th>
+                                    <th>Bots</th>
+                                    <th>Password</th>
+                                    <th>Audit IP</th>
+                                    <th>Registered At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-panel-table-body">
+                                <!-- Filled dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-content-admin-panel-tab" class="main-tab-content" style="display: none;">
+                <div class="admin-grid" style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+                    
+                    <!-- Box A: Hoster Global Configs -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Hoster Settings</h3>
+                        
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="admin-auto-approve-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 0.875rem; color: var(--text-main); font-weight: 500;">Auto-Approve User Registrations</span>
+                        </div>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.5rem; margin-left: 3.5rem;">If enabled, newly registered users can log in immediately. Otherwise, their status remains pending until approved.</p>
+                        
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: -0.5rem 0 1.5rem;">Package payments are controlled in <strong>USDT Payments</strong> below. Manual buy and renew requests always wait for your approval.</p>
+
+                        <div class="form-group" style="max-width: 240px;">
+                            <label for="admin-currency-input">Currency Code</label>
+                            <input type="text" id="admin-currency-input" class="form-control" maxlength="8" placeholder="BDT">
+                        </div>
+
+                        <div class="form-group" style="max-width: 240px;">
+                            <label for="admin-ram-multiplier-input">RAM shown in user panel (&times;)</label>
+                            <input type="number" id="admin-ram-multiplier-input" class="form-control" min="1" max="10" step="0.5" placeholder="2">
+                        </div>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.5rem; max-width: 34rem;">
+                            Display only: a package configured with 256 MB RAM is listed as 512 MB when this is 2.
+                            Bots still run with the RAM you set in the package editor. Use 1 to show the real figure.
+                        </p>
+
+                        <button type="button" id="btn-save-settings" class="btn btn-primary">Save Configs</button>
+                    </div>
+
+                    <!-- Box A1: Automation, alerts & maintenance -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Automation &amp; Alerts</h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0.35rem 0 1.4rem;">Daily backups, Telegram alerts and maintenance mode.</p>
+
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="admin-auto-backup-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 0.875rem; color: var(--text-main); font-weight: 500;">Automatic daily backups</span>
+                        </div>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.5rem; margin-left: 3.5rem;">One archive per user every day, old ones pruned automatically.</p>
+
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                            <div class="form-group" style="max-width: 170px;">
+                                <label for="admin-backup-hour">Backup hour (0-23)</label>
+                                <input type="number" id="admin-backup-hour" class="form-control" min="0" max="23" step="1" placeholder="3">
+                            </div>
+                            <div class="form-group" style="max-width: 170px;">
+                                <label for="admin-backup-retention">Keep archives</label>
+                                <input type="number" id="admin-backup-retention" class="form-control" min="1" max="30" step="1" placeholder="7">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-telegram-token">Telegram bot token <span id="admin-token-hint" style="color: var(--text-muted); font-weight: 400;"></span></label>
+                            <input type="password" id="admin-telegram-token" class="form-control" placeholder="123456:ABC-DEF..." autocomplete="off">
+                        </div>
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-telegram-chat">Telegram chat ID</label>
+                            <input type="text" id="admin-telegram-chat" class="form-control" placeholder="123456789" autocomplete="off">
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin: -0.6rem 0 1.2rem;">
+                            <button type="button" id="btn-telegram-probe" class="btn btn-secondary">Test &amp; find chat ID</button>
+                            <span id="telegram-probe-result" style="font-size: 0.8125rem; color: var(--text-muted);"></span>
+                        </div>
+                        <div id="telegram-probe-chats" style="display: none; gap: 0.5rem; flex-wrap: wrap; margin: -0.6rem 0 1.2rem;"></div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin: -0.5rem 0 1.4rem;">Alerts: new signup, expiring plans, payment requests. Leave blank to disable.</p>
+
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="admin-maintenance-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 0.875rem; color: var(--text-main); font-weight: 500;">Maintenance mode</span>
+                        </div>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1rem; margin-left: 3.5rem;">Users see a maintenance page; admins keep full access.</p>
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-maintenance-message">Maintenance message</label>
+                            <input type="text" id="admin-maintenance-message" class="form-control" maxlength="300" placeholder="We are applying an update. Back in 10 minutes.">
+                        </div>
+
+                        <button type="button" id="btn-save-ops" class="btn btn-primary">Save Automation</button>
+                    </div>
+
+                    <!-- Box A1b: full server backup to Telegram -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Full Server Backup &rarr; Telegram</h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0.35rem 0 1.4rem;">
+                            One archive of the database and every bot workspace, delivered to the chat ID above.
+                        </p>
+
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="admin-full-backup-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 0.875rem; color: var(--text-main); font-weight: 500;">Send a full backup to Telegram daily</span>
+                        </div>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.5rem; margin-left: 3.5rem;">
+                            Runs once a day at the hour below and confirms in the same chat.
+                        </p>
+
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                            <div class="form-group" style="max-width: 170px;">
+                                <label for="admin-full-backup-hour">Backup hour (0-23)</label>
+                                <input type="number" id="admin-full-backup-hour" class="form-control" min="0" max="23" step="1" placeholder="3">
+                            </div>
+                            <div class="form-group" style="max-width: 170px;">
+                                <label for="admin-full-backup-keep">Keep copies</label>
+                                <input type="number" id="admin-full-backup-keep" class="form-control" min="1" max="30" step="1" placeholder="3">
+                            </div>
+                        </div>
+
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="admin-full-backup-secrets">
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 0.875rem; color: var(--text-main); font-weight: 500;">Include stored API keys</span>
+                        </div>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.5rem; margin-left: 3.5rem;">
+                            Off by default: the archive then holds the database and bot files but not secrets.json / .vault_key.
+                        </p>
+
+                        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                            <button type="button" id="btn-full-backup-now" class="btn btn-primary">Send to Telegram now</button>
+                            <span id="full-backup-status" style="font-size: 0.8125rem; color: var(--text-muted);"></span>
+                        </div>
+                    </div>
+
+                    <!-- Box A1c: setup package download -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Setup Package</h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0.35rem 0 1.4rem;">
+                            Deployable source archive: code, templates and static assets. No data, no secrets.
+                        </p>
+                        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                            <button type="button" id="btn-download-setup" class="btn btn-primary">Download setup zip</button>
+                            <span id="setup-package-status" style="font-size: 0.8125rem; color: var(--text-muted);"></span>
+                        </div>
+                    </div>
+
+                    <!-- Box A3: USDT payments -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">USDT Payments (Binance)</h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0.35rem 0 1.4rem;">Accept USDT through your Binance Pay ID. Transfers are matched by exact amount and reference.</p>
+
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="admin-usdt-enabled">
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 0.875rem; color: var(--text-main); font-weight: 500;">Enable USDT checkout</span>
+                        </div>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.5rem; margin-left: 3.5rem;">Shows a "Pay with USDT" button on every package card.</p>
+
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-binance-pay-id">Binance Pay ID / UID</label>
+                            <input type="text" id="admin-binance-pay-id" class="form-control" placeholder="e.g. 512345678" autocomplete="off">
+                        </div>
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-usdt-network">Network label</label>
+                            <input type="text" id="admin-usdt-network" class="form-control" maxlength="40" placeholder="Binance Pay">
+                        </div>
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-usdt-network-type">Deposit network</label>
+                            <select id="admin-usdt-network-type" class="form-control">
+                                <option value="trc20">USDT TRC20 (Tron)</option>
+                                <option value="bep20">USDT BEP20 (BNB Smart Chain)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-usdt-address">TRC20 wallet address</label>
+                            <input type="text" id="admin-usdt-address" class="form-control" placeholder="T..." autocomplete="off">
+                        </div>
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-usdt-bep20-address">BEP20 wallet address</label>
+                            <input type="text" id="admin-usdt-bep20-address" class="form-control" placeholder="0x..." autocomplete="off">
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin: -0.5rem 0 1.2rem;">The selected network's address is the one users pay to. Transfers on that network are verified on-chain automatically.</p>
+
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-binance-key">Binance API key <span id="admin-binance-key-hint" style="color: var(--text-muted); font-weight: 400;"></span></label>
+                            <input type="password" id="admin-binance-key" class="form-control" placeholder="Optional" autocomplete="off">
+                        </div>
+                        <div class="form-group" style="max-width: 420px;">
+                            <label for="admin-binance-secret">Binance API secret <span id="admin-binance-secret-hint" style="color: var(--text-muted); font-weight: 400;"></span></label>
+                            <input type="password" id="admin-binance-secret" class="form-control" placeholder="Optional" autocomplete="off">
+                            <div style="display: flex; gap: 0.6rem; align-items: center; margin-top: 0.6rem; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-secondary btn-mini" id="btn-test-binance" onclick="testBinanceKeys()">Test keys</button>
+                                <span id="binance-test-result" style="font-size: 0.78rem; color: var(--text-muted);"></span>
+                            </div>
+                        </div>
+
+                        <div class="switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="admin-usdt-auto">
+                                <span class="slider"></span>
+                            </label>
+                            <span style="font-size: 0.875rem; color: var(--text-main); font-weight: 500;">Activate package automatically on payment</span>
+                        </div>
+                        <p id="usdt-auto-hint" style="font-size: 0.8125rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.5rem; margin-left: 3.5rem;">AUTO: a verified USDT transfer activates the package immediately.</p>
+
+                        <button type="button" id="btn-save-usdt" class="btn btn-primary">Save USDT Settings</button>
+                    </div>
+
+                    <!-- Box A2: Hosting Packages -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                            <div>
+                                <h3 class="panel-title">Hosting Packages</h3>
+                                <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Create and price the plans your users can purchase.</p>
+                            <p id="admin-capacity" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem; font-family: 'Fira Code', monospace;"></p>
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="startPackageEdit('__new__')">New Package</button>
+                        </div>
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="hacker-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Price</th>
+                                        <th>Duration</th>
+                                        <th>Bot Limit</th>
+                                        <th>Resources</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-packages-body">
+                                    <tr><td colspan="8" style="color: var(--text-muted);">Loading packages...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Box A3: User Bot Running -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">User Bot Running<span id="admin-running-summary" class="badge-owner" style="display: none; margin-left: 0.6rem;"></span></h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.5rem;">Every user's bots and their live state, shown next to the package that user currently holds.</p>
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="hacker-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Active Package</th>
+                                        <th>Running</th>
+                                        <th>Bots</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-user-bots-body">
+                                    <tr><td colspan="4" style="color: var(--text-muted);">Loading user bots...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Box A4: Purchased Packages -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Purchased Packages<span id="admin-purchases-count" class="badge-owner" style="display: none; margin-left: 0.6rem;"></span></h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.5rem;">Every package a user has bought. Change, extend or remove a plan here without touching the package catalogue.</p>
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="hacker-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Package</th>
+                                        <th>Paid</th>
+                                        <th>Purchases</th>
+                                        <th>Started</th>
+                                        <th>Expires</th>
+                                        <th>Days Left</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-purchases-body">
+                                    <tr><td colspan="9" style="color: var(--text-muted);">Loading purchased packages...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Box B: User Operators Management -->
+                    <div class="panel-card" style="padding: 2rem;">
+                        <h3 class="panel-title">Registered Operators</h3>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.5rem;">Monitor system users, audit their device logs / IPs, approve new accounts, or ban offending operators.</p>
+
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="hacker-table">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Role</th>
+                                        <th>Registration Status</th>
+                                        <th>Audit IP</th>
+                                        <th>Device / User-Agent</th>
+                                        <th>Registered At</th>
+                                        <th>Quota</th>
+                                        <th>Package</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-users-table-body">
+                                    <!-- Filled dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Bot Workspace Management View -->
+        <div id="workspace-view" style="display: none;">
+            <div class="workspace-layout">
+                <!-- Sidebar Bots List -->
+                <aside class="sidebar-bots">
+                    <div class="sidebar-title">Applications</div>
+                    <div class="sidebar-list" id="sidebar-bots-list">
+                        <!-- Loaded dynamically -->
+                    </div>
+                    <button class="btn btn-secondary" style="width: 100%; margin-top: 1.5rem; justify-content: center;" onclick="showDashboardView()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        Exit Workspace
+                    </button>
+                </aside>
+
+                <!-- Workspace details panel -->
+                <main class="main-workspace">
+                    <div class="workspace-header">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                                <h2 id="ws-bot-name" style="word-break: break-all;">Bot Name</h2>
+                                <span id="ws-bot-owner-badge" class="badge-owner" style="font-size: 0.75rem;">Owner: admin</span>
+                                <span id="ws-bot-telegram-badge" class="badge-owner" style="display: none;"></span>
+                            </div>
+                            <span id="ws-bot-status-badge" class="bot-status-badge status-stopped" style="margin-top: 0.5rem; display: inline-block;">Stopped</span>
+                        </div>
+                        <div class="ws-actions">
+                            <button id="ws-btn-start" class="btn btn-primary" onclick="handleWSControlBot('start')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                Start
+                            </button>
+                            <button id="ws-btn-stop" class="btn btn-danger" onclick="handleWSControlBot('stop')" style="display: none;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/></svg>
+                                Stop
+                            </button>
+                            <button id="ws-btn-restart" class="btn btn-secondary" onclick="handleWSControlBot('restart')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                Restart
+                            </button>
+                            <button class="btn btn-secondary" title="Download a backup of this workspace" onclick="downloadBotBackup()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                Backup
+                            </button>
+                            <span class="ws-divider" aria-hidden="true"></span>
+                            <button class="btn btn-danger btn-icon" title="Delete Bot" aria-label="Delete bot" onclick="deleteSelectedBot()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabs Menu -->
+                    <div class="tab-container">
+                        <div class="tab tab-blue active" onclick="switchTab('console')">Console</div>
+                        <div class="tab tab-violet" onclick="switchTab('files')">Files</div>
+                        <div class="tab tab-teal" onclick="switchTab('metrics')">Performance</div>
+                        <div class="tab tab-amber" onclick="switchTab('env')">Startup</div>
+                        <div class="tab tab-pink" onclick="switchTab('packages')">Packages</div>
+                    </div>
+
+                    <!-- TAB 1: Console (terminal + live stat cards) -->
+                    <div class="tab-content active" id="tab-console">
+                        <div class="pt-console-layout">
+                            <div class="pt-console-main">
+                                <div class="pt-terminal" id="terminal-console">Connecting log stream...</div>
+                                <div class="pt-terminal-input">
+                                    <span class="pt-prompt">&raquo;</span>
+                                    <input type="text" id="console-command-input" placeholder="Type a command..." autocomplete="off" spellcheck="false">
+                                </div>
+                            </div>
+                            <div class="pt-stats">
+                                <div class="pt-stat"><div class="pt-stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div><div class="pt-stat-label">Address</div><div class="pt-stat-value" id="stat-address">-</div></div></div>
+                                <div class="pt-stat"><div class="pt-stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="pt-stat-label">Uptime</div><div class="pt-stat-value" id="stat-uptime">Offline</div></div></div>
+                                <div class="pt-stat"><div class="pt-stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></div><div><div class="pt-stat-label" id="stat-cpu-label">CPU Load</div><div class="pt-stat-value" id="stat-cpu">0%</div></div></div>
+                                <div class="pt-stat"><div class="pt-stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/><line x1="14" y1="11" x2="14" y2="13"/></svg></div><div><div class="pt-stat-label">Memory</div><div class="pt-stat-value" id="stat-memory">0 MiB</div></div></div>
+                                <div class="pt-stat"><div class="pt-stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div><div><div class="pt-stat-label">Disk</div><div class="pt-stat-value" id="stat-disk">0 MiB</div></div></div>
+                                <div class="pt-stat"><div class="pt-stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg></div><div><div class="pt-stat-label">Host Network (Inbound)</div><div class="pt-stat-value" id="stat-net-in">0 B</div></div></div>
+                                <div class="pt-stat"><div class="pt-stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div><div><div class="pt-stat-label">Host Network (Outbound)</div><div class="pt-stat-value" id="stat-net-out">0 B</div></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: Files (Pterodactyl-style file manager) -->
+                    <div class="tab-content" id="tab-files">
+                        <!-- List view -->
+                        <div id="fm-list-view">
+                            <div class="pt-fm-toolbar">
+                                <div class="pt-breadcrumb" id="fm-breadcrumb"></div>
+                                <div class="pt-fm-actions">
+                                    <label class="pt-fm-selectall"><input type="checkbox" id="fm-select-all" onchange="fmToggleSelectAll(this.checked)"> Select all</label>
+                                    <button class="pt-btn pt-btn-blue" id="fm-bulk-download" style="display:none;" onclick="fmBulkDownloadZip()">Download ZIP</button>
+                                    <button class="pt-btn pt-btn-gray" id="fm-bulk-delete" style="display:none;" onclick="fmBulkDelete()">Delete selected</button>
+                                    <button class="pt-btn pt-btn-gray" id="fm-bulk-archive" style="display:none;" onclick="fmBulkArchive()">Archive selected</button>
+                                    <button class="pt-btn pt-btn-gray" onclick="fmCreateDirectory()">Create Directory</button>
+                                    <button class="pt-btn pt-btn-blue" onclick="document.getElementById('fm-upload-input').click()">Upload</button>
+                                    <button class="pt-btn pt-btn-blue" onclick="fmNewFile()">New File</button>
+                                    <input type="file" id="fm-upload-input" multiple style="display:none;">
+                                </div>
+                            </div>
+                            <div class="pt-fm-table" id="fm-table"></div>
+                            <div class="pt-fm-dropzone" id="fm-dropzone">Drop files here to upload</div>
+                        </div>
+                        <!-- Editor view -->
+                        <div id="fm-editor-view" style="display:none;">
+                            <div class="pt-fm-toolbar">
+                                <div class="pt-breadcrumb" id="fm-editor-path"></div>
+                                <div class="pt-fm-actions">
+                                    <button class="pt-btn pt-btn-gray" onclick="fmCloseEditor()">Back</button>
+                                    <button class="pt-btn pt-btn-blue" id="ide-save-btn" onclick="saveActiveFileIDE()">Save Content</button>
+                                </div>
+                            </div>
+                            <div id="ide-editor" class="pt-editor"></div>
+                        </div>
+                        <div class="pt-menu" id="fm-context-menu" style="display:none;"></div>
+                    </div>
+
+                    <!-- TAB 3: Performance Charts -->
+                    <div class="tab-content" id="tab-metrics">
+                        <div style="margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.125rem; margin-bottom: 0.25rem;">Live Bot Metrics</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted);">Real-time CPU and Memory allocation metrics tracked from process PID.</p>
+                        </div>
+
+                        <div class="metrics-dashboard-grid">
+                            <!-- Chart A: CPU -->
+                            <div class="chart-card">
+                                <h4>Bot CPU Usage (%)</h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-cpu"></canvas>
+                                </div>
+                            </div>
+                            <!-- Chart B: RAM -->
+                            <div class="chart-card">
+                                <h4>Bot RAM Usage (MB)</h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-ram"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: Startup settings and environment variables -->
+                    <div class="tab-content" id="tab-env">
+                        <div class="panel-card" style="margin-bottom: 1.5rem; padding: 1.25rem;">
+                            <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Startup Python File</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1rem;">Choose a Python file from this project or type its relative path (for example, <code>main.py</code> or <code>src/bot.py</code>). Save it before starting the bot.</p>
+                            <div style="display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
+                                <div class="form-group" style="flex: 1; min-width: 220px; margin: 0;">
+                                    <label for="startup-entrypoint-input">Startup file</label>
+                                    <input type="text" id="startup-entrypoint-input" class="form-control" list="startup-entrypoint-options" placeholder="main.py">
+                                    <datalist id="startup-entrypoint-options"></datalist>
+                                </div>
+                                <button type="button" class="btn btn-accent" id="btn-save-startup-file">Save Startup File</button>
+                            </div>
+                            <div id="startup-entrypoint-status" role="status" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.6rem;">The saved file is used the next time this bot starts.</div>
+                        </div>
+
+                        <div style="margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.125rem; margin-bottom: 0.25rem;">Environment Variables</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted);">Set token key, configurations, and API credentials. Note: restarting the bot is recommended after updating environment variables.</p>
+                        </div>
+
+                        <div class="env-list" id="env-variables-list">
+                            <!-- Populated Dynamically -->
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button type="button" class="btn btn-secondary" id="env-add-row">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                Add Variable
+                            </button>
+                            <button type="button" class="btn btn-accent" id="btn-save-env">Save Variables</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: Package Installer -->
+                    <div class="tab-content" id="tab-packages">
+                        <div style="margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.125rem; margin-bottom: 0.25rem;">Python Dependencies Management</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted);">Manage dependencies inside the virtual environment (`venv`) of this application.</p>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                            <!-- Panel A: Install single package -->
+                            <div class="panel-card" style="padding: 1.5rem;">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 1rem;">Install Specific PyPI Package</h4>
+                                <form id="form-install-package">
+                                    <div class="form-group">
+                                        <label for="package_name">Package Name</label>
+                                        <input type="text" id="package_name" class="form-control" placeholder="e.g. pyTelegramBotAPI or python-telegram-bot" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">Install Package</button>
+                                </form>
+                            </div>
+
+                            <!-- Panel B: requirements.txt Editor -->
+                            <div class="panel-card" style="padding: 1.5rem;">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem;">Edit requirements.txt</h4>
+                                <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1rem;">Directly add/modify python packages inside requirements.txt for this application.</p>
+                                <div class="form-group">
+                                    <textarea id="requirements_content" class="form-control" rows="6" placeholder="python-telegram-bot&#10;requests" style="font-family: 'Fira Code', monospace; font-size: 0.8125rem;"></textarea>
+                                </div>
+                                <div style="display: flex; gap: 0.75rem;">
+                                    <button type="button" id="btn-save-reqs" class="btn btn-secondary" style="flex: 1;">Save File</button>
+                                    <button type="button" id="btn-install-reqs" class="btn btn-accent" style="flex: 1.5;">Save & Install requirements.txt</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.75rem; color: var(--text-dark);">
+            MinuBotHoster &bull; build {{ build }} &bull; Credits: Made by <a href="https://t.me/rmmethodzone" target="_blank" style="color: var(--accent); text-decoration: none; border-bottom: 1px dashed var(--accent); transition: color 0.3s ease;">RMMETHODZONE</a>
+        </footer>
+    </div>
+
+    <!-- HOST BOT MODAL POPUP -->
+    <div class="modal-overlay" id="add-bot-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div>
+                    <h3>Host New Bot</h3>
+                    <span id="modal-bot-limit-badge" style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">Quota: 0 / 3 bots used</span>
+                </div>
+                <button class="modal-close" onclick="closeAddBotModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <form id="add-bot-form">
+                <div class="form-group">
+                    <label for="name">Workspace Name</label>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="My Telegram Bot" required autofocus>
+                </div>
+
+                <!-- Only visible to Admin: Choose Owner -->
+                <div class="form-group" id="modal-owner-group" style="display: none;">
+                    <label for="bot_owner">Assign Owner</label>
+                    <select id="bot_owner" name="owner" class="form-control" style="background-color: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.5rem; border-radius: 6px; width: 100%; font-family: 'Fira Code', monospace;">
+                        <!-- Dynamically populated with approved users -->
+                    </select>
+                </div>
+                <p style="font-size: 0.8125rem; color: var(--text-muted);">This creates an empty workspace. Add or upload files in the Files tab, then choose the startup Python file before starting your bot.</p>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeAddBotModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Create Workspace</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- USER MANAGEMENT DETAIL MODAL -->
+    <div class="modal-overlay" id="user-manage-modal">
+        <div class="modal-container" style="max-width: 800px; width: 90%;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="manage-user-title">Manage Operator: sojib12</h3>
+                    <span id="manage-user-subtitle" style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">Auditing logs & bot deployments</span>
+                </div>
+                <button class="modal-close" onclick="closeUserManageModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; max-height: 70vh; overflow-y: auto;">
+                <!-- Section 0: Package & Quota -->
+                <div class="panel-card quota-card" style="padding: 1.25rem;">
+                    <div class="quota-head">
+                        <h4 class="panel-title panel-title-sm">Package &amp; Quota</h4>
+                        <button type="button" class="quota-remove" onclick="assignUserPlan('remove')">Remove package</button>
+                    </div>
+                    <div id="manage-user-plan-summary" class="quota-summary">No package assigned.</div>
+                    <div class="quota-grid">
+                        <label class="quota-field">
+                            <span>Package</span>
+                            <select id="manage-user-plan-select" class="form-control"></select>
+                        </label>
+                        <label class="quota-field">
+                            <span>Days left</span>
+                            <input type="number" id="manage-user-plan-daysleft" class="form-control" min="0" placeholder="keep current">
+                        </label>
+                        <label class="quota-field">
+                            <span>Bot limit</span>
+                            <input type="number" id="manage-user-limit-input" class="form-control" min="0" max="100">
+                        </label>
+                        <label class="quota-field">
+                            <span>RAM (MB)</span>
+                            <input type="number" id="manage-user-ram-input" class="form-control" min="0" placeholder="keep current">
+                        </label>
+                        <label class="quota-field">
+                            <span>Disk (MB)</span>
+                            <input type="number" id="manage-user-disk-input" class="form-control" min="0" placeholder="keep current">
+                        </label>
+                        <label class="quota-field">
+                            <span>CPU cores</span>
+                            <input type="number" id="manage-user-cpu-input" class="form-control" min="0" step="0.1" placeholder="keep current">
+                        </label>
+                        <button type="button" class="btn btn-primary modal-action quota-save" onclick="saveUserPackageAndQuota()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            Save
+                        </button>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.5rem 0 0;">Leave a field blank to keep its current value. Days left can be lowered, and limits can be raised or lowered, per user.</p>
+                    <button type="button" class="quota-remove" style="margin-top: 0.5rem;" onclick="resetUserPlanOverrides()">Reset limits to the package defaults</button>
+                </div>
+
+                <!-- Section 2: Operator's Hosted Bots -->
+                <div>
+                    <h4 class="panel-title panel-title-sm">Hosted Bot Instances</h4>
+                    <div id="manage-user-bots-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <!-- Dynamically filled with user bot records -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Creation request overlay (status reflects the real in-flight request) -->
+    <div class="cyber-overlay" id="creation-loading-overlay" style="display: none;">
+        <div class="cyber-overlay-content">
+            <div class="cyber-loader-spinner"></div>
+            <div class="cyber-loading-title">CREATING_WORKSPACE</div>
+            <div class="cyber-terminal-logs" id="creation-terminal-logs">
+                Creating your empty bot workspace...
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload progress overlay -->
+    <div class="upload-overlay" id="upload-overlay" style="display: none;">
+        <div class="upload-card">
+            <div class="upload-head">
+                <span class="upload-spinner" aria-hidden="true"></span>
+                <span class="upload-title" id="upload-title">UPLOADING</span>
+            </div>
+            <div class="upload-files" id="upload-files"></div>
+            <div class="upload-track"><div class="upload-fill" id="upload-fill"></div></div>
+            <div class="upload-meta">
+                <span id="upload-pct">0%</span>
+                <span id="upload-size">0 B / 0 B</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/app.js?v=2026-12-15-131"></script>
+</body>
+</html>
